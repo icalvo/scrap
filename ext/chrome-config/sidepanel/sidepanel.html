@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>scrap site config</title>
+    <link rel="stylesheet" href="sidepanel.css" />
+  </head>
+  <body>
+    <header>
+      <h1>scrap site config</h1>
+      <p class="muted">Visually build adjacency &amp; resource XPath, preview, save to Dropbox.</p>
+    </header>
+
+    <section class="card">
+      <h2>1. Site identity</h2>
+      <label>Name <input id="name" type="text" placeholder="mysite" /></label>
+      <label>Root URL <input id="rootUrl" type="url" /></label>
+      <label>URL pattern <input id="urlPattern" type="text" placeholder="example.com" /></label>
+      <button type="button" id="useCurrentPage">Use current page</button>
+    </section>
+
+    <section class="card">
+      <h2>2. Adjacency XPath</h2>
+      <p class="muted">Links to follow when crawling (omit to only process the root page).</p>
+      <div class="row">
+        <button type="button" id="pickAdjacency">Pick on page</button>
+        <button type="button" id="stopPick" class="secondary">Stop picking</button>
+      </div>
+      <label>XPath <textarea id="adjacencyXPath" rows="2" spellcheck="false"></textarea></label>
+      <button type="button" id="highlightAdjacency" class="secondary">Highlight matches</button>
+      <p id="adjacencyMeta" class="meta"></p>
+    </section>
+
+    <section class="card">
+      <h2>3. Resource XPath</h2>
+      <p class="muted">What to download (required).</p>
+      <button type="button" id="pickResource">Pick on page</button>
+      <label>XPath <textarea id="resourceXPath" rows="2" spellcheck="false"></textarea></label>
+      <button type="button" id="highlightResource" class="secondary">Highlight matches</button>
+      <p id="resourceMeta" class="meta"></p>
+    </section>
+
+    <section class="card">
+      <h2>4. Filesystem repository</h2>
+      <label>Root folder <input id="rootFolder" type="text" value="./downloads" /></label>
+      <label>
+        Path fragments preset
+        <select id="presetId"></select>
+      </label>
+    </section>
+
+    <section class="card">
+      <h2>5. In-page preview</h2>
+      <div class="row">
+        <label>Max depth <input id="maxDepth" type="number" min="0" max="10" value="3" /></label>
+        <label>Max pages <input id="maxPages" type="number" min="1" max="200" value="50" /></label>
+      </div>
+      <button type="button" id="runPreview">Run in-page preview</button>
+      <pre id="previewOut" class="out"></pre>
+    </section>
+
+    <section class="card">
+      <h2>6. Save to Dropbox</h2>
+      <p id="dropboxStatus" class="meta">Checking Dropbox…</p>
+      <div class="row">
+        <button type="button" id="connectDropbox">Connect Dropbox</button>
+        <button type="button" id="refreshSites" class="secondary">List sites</button>
+      </div>
+      <button type="button" id="saveSite" class="primary">Save / update site</button>
+      <pre id="saveOut" class="out"></pre>
+    </section>
+
+    <section class="card">
+      <h2>7. Scrap preview (native host)</h2>
+      <p id="nativeStatus" class="meta">Checking native host…</p>
+      <div class="row">
+        <button type="button" id="scrapTraverse">scrap traverse</button>
+        <button type="button" id="scrapResources">scrap resources</button>
+      </div>
+      <pre id="nativeOut" class="out"></pre>
+    </section>
+
+    <footer>
+      <a href="../options/options.html" target="_blank">Options</a>
+    </footer>
+
+    <script src="../lib/presets.js"></script>
+    <script src="../lib/sites.js"></script>
+    <script src="sidepanel.js"></script>
+  </body>
+</html>

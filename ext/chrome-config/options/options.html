@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>scrap site config — options</title>
+    <link rel="stylesheet" href="../sidepanel/sidepanel.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Extension options</h1>
+      <p class="muted">
+        Dropbox path must match <code>Scrap:Sites</code> when scrap uses
+        <code>FileSystemType=dropbox</code>.
+      </p>
+    </header>
+
+    <section class="card">
+      <h2>Dropbox</h2>
+      <label>App key <input id="dropboxAppKey" type="text" /></label>
+      <label>sites.json path <input id="sitesPath" type="text" /></label>
+      <p class="meta">
+        Redirect URI for this extension (add it to your Dropbox app):
+      </p>
+      <pre id="redirectUri" class="out"></pre>
+      <div class="row">
+        <button type="button" id="save" class="primary">Save</button>
+        <button type="button" id="connect">Connect</button>
+        <button type="button" id="disconnect" class="secondary">Disconnect</button>
+      </div>
+      <p id="status" class="meta"></p>
+    </section>
+
+    <section class="card">
+      <h2>Native messaging host</h2>
+      <p class="muted">
+        Optional Phase 2 host for <code>scrap traverse</code> /
+        <code>scrap resources</code>. See
+        <code>ext/chrome-config/native-host/README.md</code>.
+      </p>
+      <p id="nativeStatus" class="meta"></p>
+      <button type="button" id="pingNative">Ping host</button>
+      <pre id="nativeOut" class="out"></pre>
+    </section>
+
+    <script src="../lib/dropbox.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>

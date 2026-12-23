@@ -25,3 +25,13 @@ After uninstalling, the global configuration file (stored under the user profile
 
 ## Configuration and usage
 Please head to the [wiki page](https://github.com/icalvo/scrap/wiki) to find documentation on configuration and usage.
+
+### Visual site setup (Chrome extension)
+
+Authoring adjacency/resource XPath by hand is the hardest part of setup. The **scrap site-config** Chrome extension (in [`ext/chrome-config`](ext/chrome-config)) lets you:
+
+1. Point-and-click links on a live page to propose XPath
+2. Run an in-page crawl preview (and optionally `scrap traverse` / `resources` via a native host)
+3. Upsert the site into Dropbox `sites.json` (same file scrap uses when `Scrap:FileSystemType=dropbox`)
+
+See [`ext/chrome-config/README.md`](ext/chrome-config/README.md) for install steps (unpacked extension, Dropbox redirect URI, sites path must match `Scrap:Sites`).

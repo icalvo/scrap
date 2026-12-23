@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Chrome extension (`ext/chrome-config`) to visually build site adjacency/resource XPath, preview crawls, and save definitions to Dropbox `sites.json`
+
 ### Changed
 
 - Target .NET 10 and .NET 11 (`net10.0;net11.0`) for the `scrap` tool and libraries; document the runtime requirement in the README

@@ -1,0 +1,44 @@
+{
+  "manifest_version": 3,
+  "name": "scrap site config",
+  "description": "Visually build scrap site definitions, preview crawls, and save sites.json to Dropbox.",
+  "version": "0.1.0",
+  "action": {
+    "default_title": "scrap site config"
+  },
+  "side_panel": {
+    "default_path": "sidepanel/sidepanel.html"
+  },
+  "background": {
+    "service_worker": "background/service-worker.js"
+  },
+  "options_page": "options/options.html",
+  "permissions": [
+    "sidePanel",
+    "storage",
+    "identity",
+    "activeTab",
+    "scripting",
+    "nativeMessaging"
+  ],
+  "host_permissions": [
+    "https://www.dropbox.com/*",
+    "https://api.dropboxapi.com/*",
+    "https://content.dropboxapi.com/*",
+    "http://*/*",
+    "https://*/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["lib/xpath.js", "content/picker.js", "content/preview.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["lib/*.js", "content/*.js"],
+      "matches": ["http://*/*", "https://*/*"]
+    }
+  ]
+}

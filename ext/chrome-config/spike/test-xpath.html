@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>XPath spike — scrap site config</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 720px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      .nav a {
+        margin-right: 1rem;
+      }
+      .gallery img {
+        width: 80px;
+        height: 60px;
+        object-fit: cover;
+        margin: 4px;
+        background: #ccc;
+      }
+      #out {
+        white-space: pre-wrap;
+        background: #111;
+        color: #eee;
+        padding: 1rem;
+        border-radius: 8px;
+      }
+      .hint {
+        color: #666;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>XPath spike page</h1>
+    <p class="hint">
+      Open this file via a local static server or as a tab after loading the
+      extension, then use the side panel picker — or click below to exercise
+      <code>ScrapXPath</code> directly.
+    </p>
+
+    <nav class="nav" id="comicnav">
+      <a href="/page/1">Previous</a>
+      <a href="/page/3">Next</a>
+      <a href="/about">About</a>
+    </nav>
+
+    <div class="gallery" id="gallery">
+      <a href="/full/a.jpg"><img src="/thumbs/a.jpg" alt="a" /></a>
+      <a href="/full/b.jpg"><img src="/thumbs/b.jpg" alt="b" /></a>
+      <a href="/full/c.jpg"><img src="/thumbs/c.jpg" alt="c" data-role="thumb" /></a>
+    </div>
+
+    <p>
+      <button type="button" id="run">Propose XPaths for #comicnav a[href*=Next]</button>
+    </p>
+    <pre id="out"></pre>
+
+    <script src="../lib/xpath.js"></script>
+    <script>
+      document.getElementById("run").onclick = () => {
+        const el = document.querySelector("#comicnav a[href*='Next']");
+        const ranked = ScrapXPath.proposeXPaths(el, "adjacency");
+        const best = ranked[0];
+        const urls = ScrapXPath.uniqueUrlsFromXPath(best.xpath);
+        document.getElementById("out").textContent = JSON.stringify(
+          { best, ranked, urls },
+          null,
+          2
+        );
+      };
+    </script>
+  </body>
+</html>

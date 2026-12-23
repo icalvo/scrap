@@ -22,9 +22,6 @@
     <Project Path="SystemTests/SystemTests.csproj" />
     <Project Path="UnitTests/UnitTests.csproj" />
   </Folder>
-  <Project Path="../build/_build.csproj">
-    <Build Solution="*|Any CPU" Project="false" />
-  </Project>
   <Project Path="Application/Application.csproj" />
   <Project Path="CommandLine/CommandLine.csproj" />
   <Project Path="Common/Common.csproj" />

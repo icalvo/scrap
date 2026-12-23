@@ -6,6 +6,7 @@
       <Nullable>enable</Nullable>
       <WarningsAsErrors>Nullable</WarningsAsErrors>
       <AssemblyName>scrap</AssemblyName>
+      <PackageId>scrap</PackageId>
       <RootNamespace>Scrap.CommandLine</RootNamespace>
       <ImplicitUsings>true</ImplicitUsings>
       <PackAsTool>true</PackAsTool>

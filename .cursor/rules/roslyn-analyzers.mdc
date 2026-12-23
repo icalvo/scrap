@@ -1,0 +1,15 @@
+---
+description: Repo-specific C# conventions beyond what the compiler already enforces
+globs: "**/*.{cs,csproj,props,editorconfig}"
+alwaysApply: false
+---
+
+# C# conventions
+
+Projects enable nullable reference types; several treat nullable warnings as errors (`WarningsAsErrors` includes `Nullable`). Do not silence nullable diagnostics or widen suppressions to get green.
+
+## Prefer these patterns
+
+- Async I/O and HTTP paths are common; use `ConfigureAwait(false)` on library/app code that is not UI-bound unless a caller sync-context is intentionally required
+- Prefer flow-analysis-friendly null handling (see no-null-forgiving rule)
+- Keep one top-level class/interface/enum per file when practical; records may share a file when tightly coupled

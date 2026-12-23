@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.0.0-beta02] - 2026-12-23
+
 ### Changed
 
 - Target .NET 10 and .NET 11 (`net10.0;net11.0`) for the `scrap` tool and libraries; document the runtime requirement in the README
@@ -40,6 +42,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 ## [2.2.0] - 2023-01-27
+
 ### Added
 - `database` verb for managing the visited page database.
 ### Fixed
@@ -47,23 +50,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Removed stack traces from error output unless `/verbose` is used.
 
 ## [2.1.4] - 2023-01-17
+
 ### Fixed
 - Fresh install does not give an error before configuring.
 
 ## [2.1.3] - 2022-10-26
+
 ### Fixed
 - URLs with HTML entities (e.g. `&amp;#039;`) didn't download correctly.
 
 ## [2.1.2] - 2022-05-08
+
 ### Changed
 - Added README to nuget.org
 
 ## [2.1.1] - 2022-05-08
+
 ### Changed
 - `Page.Contents` filters out null or empty results
 - Better logging
 
 ## [2.1.0] - 2022-02-12
+
 ### Added
 - Non-interactive configuration command (`scrap config /key=value`)
 
@@ -77,6 +85,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - When finding by root URL, do not match if several definitions match.
 
 ## [2.0.0] - 2022-01-17
+
 ### Added
 - `traverse` command
 - `resources` command
@@ -93,5 +102,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Removed `whatif` flag in favor of more specific ones.
 
 ## [1.0.0] - 2022-01-13
+
 ### Added
 - Recursive graph web scrapper.

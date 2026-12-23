@@ -4,7 +4,7 @@
     <OutputType>Exe</OutputType>
     <AssemblyName>scrap</AssemblyName>
     <PackageId>scrap</PackageId>
-    <Version>3.0.0</Version>
+    <Version>4.0.0-beta02</Version>
     <RootNamespace>Scrap.CommandLine</RootNamespace>
     <PackAsTool>true</PackAsTool>
     <IsPackable>true</IsPackable>

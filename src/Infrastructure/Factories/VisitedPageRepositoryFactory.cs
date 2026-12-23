@@ -5,39 +5,29 @@ using Scrap.Infrastructure.Repositories;
 
 namespace Scrap.Infrastructure.Factories;
 
-public class VisitedPageRepositoryFactory : IVisitedPageRepositoryFactory
+public class VisitedPageRepositoryFactory(
+    DatabaseInfo options,
+    ILogger<VisitedPageRepositoryFactory> logger,
+    ILoggerFactory loggerFactory) : IVisitedPageRepositoryFactory
 {
-    private readonly DatabaseInfo _options;
-    private readonly ILogger<VisitedPageRepositoryFactory> _logger;
-    private readonly ILoggerFactory _loggerFactory;
     private static readonly Dictionary<string, IVisitedPageRepository> Store = new();
 
-    public VisitedPageRepositoryFactory(
-        DatabaseInfo options,
-        ILogger<VisitedPageRepositoryFactory> logger,
-        ILoggerFactory loggerFactory)
-    {
-        _options = options;
-        _logger = logger;
-        _loggerFactory = loggerFactory;
-    }
-
-    public IVisitedPageRepository Build(Job job) => Build(_options, job.DisableMarkingVisited);
+    public IVisitedPageRepository Build(Job job) => Build(options, job.DisableMarkingVisited);
 
     public IVisitedPageRepository Build(DatabaseInfo param) => Build(param, false);
 
-    public IVisitedPageRepository Build() => Build(_options, false);
+    public IVisitedPageRepository Build() => Build(options, false);
 
-    private IVisitedPageRepository Build(DatabaseInfo options, bool disableMarkingVisited)
+    private IVisitedPageRepository Build(DatabaseInfo dbOptions, bool disableMarkingVisited)
     {
         var typedConnectionString =
-            options.Database ?? throw new ArgumentException("Database cannot be null", nameof(options));
+            dbOptions.Database ?? throw new ArgumentException("Database cannot be null", nameof(dbOptions));
         if (Store.TryGetValue(typedConnectionString, out var repo))
         {
             return repo;
         }
 
-        _logger.LogInformation("Visited Page DB: {FileSystemType}", options.Database);
+        logger.LogInformation("Visited Page DB: {FileSystemType}", dbOptions.Database);
         var (type, connectionString) = ParseTypedConnectionString(typedConnectionString);
 
         var instance = type.ToLowerInvariant() switch
@@ -80,7 +70,7 @@ public class VisitedPageRepositoryFactory : IVisitedPageRepositoryFactory
     {
         var repo = new PostgresqlVisitedPageRepository(
             connectionString,
-            _loggerFactory.CreateLogger<PostgresqlVisitedPageRepository>(),
+            loggerFactory.CreateLogger<PostgresqlVisitedPageRepository>(),
             disableMarkingVisited);
 
         repo.EnsureTables();
@@ -91,6 +81,6 @@ public class VisitedPageRepositoryFactory : IVisitedPageRepositoryFactory
     private IVisitedPageRepository BuildLiteDb(string connectionString, bool disableMarkingVisited) =>
         new LiteDbVisitedPageRepository(
             connectionString,
-            _loggerFactory.CreateLogger<LiteDbVisitedPageRepository>(),
+            loggerFactory.CreateLogger<LiteDbVisitedPageRepository>(),
             disableMarkingVisited);
 }

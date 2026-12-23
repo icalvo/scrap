@@ -1,28 +1,23 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-    <PropertyGroup>
-      <OutputType>Exe</OutputType>
-      <TargetFramework>net8.0</TargetFramework>
-      <Nullable>enable</Nullable>
-      <WarningsAsErrors>Nullable</WarningsAsErrors>
-      <AssemblyName>scrap</AssemblyName>
-      <PackageId>scrap</PackageId>
-      <RootNamespace>Scrap.CommandLine</RootNamespace>
-      <ImplicitUsings>true</ImplicitUsings>
-      <PackAsTool>true</PackAsTool>
-      <IsPackable>true</IsPackable>
-      <ToolCommandName>scrap</ToolCommandName>
-      <PackageOutputPath>./nupkg</PackageOutputPath>
-      <Description>Scrap is a web scrapping command line tool.</Description>
-      <PackageReadmeFile>README.md</PackageReadmeFile>
-      <PackageProjectUrl>https://github.com/icalvo/scrap</PackageProjectUrl>
-      <RepositoryUrl>https://github.com/icalvo/scrap.git</RepositoryUrl>
-      <RepositoryType>git</RepositoryType>
-      <Authors>Ignacio Calvo</Authors>
-      <PackageLicenseExpression>MIT</PackageLicenseExpression>
-      <InformationalVersion>0.0.0-dev</InformationalVersion>
-      <RollForward>Major</RollForward>
-    </PropertyGroup>
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>scrap</AssemblyName>
+    <PackageId>scrap</PackageId>
+    <RootNamespace>Scrap.CommandLine</RootNamespace>
+    <PackAsTool>true</PackAsTool>
+    <IsPackable>true</IsPackable>
+    <ToolCommandName>scrap</ToolCommandName>
+    <PackageOutputPath>./nupkg</PackageOutputPath>
+    <Description>Scrap is a web scrapping command line tool.</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/icalvo/scrap</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/icalvo/scrap.git</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <Authors>Ignacio Calvo</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RollForward>Major</RollForward>
+  </PropertyGroup>
 
   <ItemGroup>
     <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
@@ -40,9 +35,10 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\ext\commandline\src\CommandLine\CommandLine.csproj"/>
-      <ProjectReference Include="..\Application\Application.csproj" />
-      <ProjectReference Include="..\Infrastructure\Infrastructure.csproj" />
-    </ItemGroup>
+    <ProjectReference Include="..\Application\Application.csproj" />
+    <ProjectReference Include="..\Common\Common.csproj" />
+    <ProjectReference Include="..\Infrastructure\Infrastructure.csproj" />
+  </ItemGroup>
 
   <ItemGroup>
     <None Update="scrap.json">

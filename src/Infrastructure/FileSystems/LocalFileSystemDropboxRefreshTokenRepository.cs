@@ -1,23 +1,16 @@
 ﻿namespace Scrap.Infrastructure.FileSystems;
 
-public class LocalFileSystemDropboxRefreshTokenRepository : IDropboxRefreshTokenRepository
+public class LocalFileSystemDropboxRefreshTokenRepository(string tokenFile) : IDropboxRefreshTokenRepository
 {
-    private readonly string _tokenFile;
-
-    public LocalFileSystemDropboxRefreshTokenRepository(string tokenFile)
-    {
-        _tokenFile = tokenFile;
-    }
-
     public async Task<string?> GetTokenAsync()
     {
-        if (File.Exists(_tokenFile))
+        if (File.Exists(tokenFile))
         {
-            return await File.ReadAllTextAsync(_tokenFile);
+            return await File.ReadAllTextAsync(tokenFile);
         }
 
         return null;
     }
 
-    public Task WriteTokenAsync(string refreshToken) => File.WriteAllTextAsync(_tokenFile, refreshToken);
+    public Task WriteTokenAsync(string refreshToken) => File.WriteAllTextAsync(tokenFile, refreshToken);
 }

@@ -6,24 +6,15 @@ using Scrap.Domain.Pages;
 
 namespace Scrap.Infrastructure.Factories;
 
-public class DownloadStreamProviderFactory : IDownloadStreamProviderFactory
+public class DownloadStreamProviderFactory(
+    IAsyncPolicyFactory asyncPolicyFactory,
+    ILoggerFactory loggerFactory) : IDownloadStreamProviderFactory
 {
-    private readonly IAsyncPolicyFactory _asyncPolicyFactory;
-    private readonly ILoggerFactory _loggerFactory;
-
-    public DownloadStreamProviderFactory(
-        IAsyncPolicyFactory asyncPolicyFactory,
-        ILoggerFactory loggerFactory)
-    {
-        _asyncPolicyFactory = asyncPolicyFactory;
-        _loggerFactory = loggerFactory;
-    }
-
     public IDownloadStreamProvider Build(Job job)
     {
         const string protocol = "http";
-        var logger = _loggerFactory.CreateLogger<HttpClientDownloadStreamProvider>();
-        var pipeline = _asyncPolicyFactory.Build(job, AsyncPolicyConfiguration.WithoutCache);
+        var logger = loggerFactory.CreateLogger<HttpClientDownloadStreamProvider>();
+        var pipeline = asyncPolicyFactory.Build(job, AsyncPolicyConfiguration.WithoutCache);
 
         switch (protocol)
         {
@@ -47,12 +38,8 @@ public class DownloadStreamProviderFactory : IDownloadStreamProviderFactory
         }
     }
 
-    private class PollyMessageHandler : DelegatingHandler
+    private class PollyMessageHandler(ResiliencePipeline pipeline) : DelegatingHandler
     {
-        private readonly ResiliencePipeline _pipeline;
-
-        public PollyMessageHandler(ResiliencePipeline pipeline) => _pipeline = pipeline;
-
         protected override async Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request,
             CancellationToken cancellationToken)
@@ -62,7 +49,7 @@ public class DownloadStreamProviderFactory : IDownloadStreamProviderFactory
                 cancellationToken);
             try
             {
-                return await _pipeline.ExecuteAsync(
+                return await pipeline.ExecuteAsync(
                     async (ctx, state) => await base.SendAsync(state, ctx.CancellationToken),
                     context,
                     request);
@@ -74,17 +61,13 @@ public class DownloadStreamProviderFactory : IDownloadStreamProviderFactory
         }
     }
 
-    private class LoggingHandler : DelegatingHandler
+    private class LoggingHandler(ILogger logger) : DelegatingHandler
     {
-        private readonly ILogger _logger;
-
-        public LoggingHandler(ILogger logger) => _logger = logger;
-
         protected override Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request,
             CancellationToken cancellationToken)
         {
-            _logger.LogRequest(request.Method.ToString(), request.RequestUri?.AbsoluteUri);
+            logger.LogRequest(request.Method.ToString(), request.RequestUri?.AbsoluteUri);
             return base.SendAsync(request, cancellationToken);
         }
     }

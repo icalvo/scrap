@@ -9,39 +9,20 @@ using Scrap.Domain.Resources;
 
 namespace Scrap.Domain;
 
-public class ScrapDownloadsService : IScrapDownloadsService
+public class ScrapDownloadsService(
+    IGraphSearch graphSearch,
+    ILogger<ScrapDownloadsService> logger,
+    IDownloadStreamProviderFactory downloadStreamProviderFactory,
+    IResourceRepositoryFactory resourceRepositoryFactory,
+    IPageRetrieverFactory pageRetrieverFactory,
+    IVisitedPageRepositoryFactory visitedPageRepositoryFactory,
+    ILinkCalculatorFactory linkCalculatorFactory) : IScrapDownloadsService
 {
     private const int RetryCount = 5;
-    private readonly IDownloadStreamProviderFactory _downloadStreamProviderFactory;
-    private readonly IGraphSearch _graphSearch;
-
-    private readonly ILinkCalculatorFactory _linkCalculatorFactory;
-    private readonly IVisitedPageRepositoryFactory _visitedPageRepositoryFactory;
-    private readonly IPageRetrieverFactory _pageRetrieverFactory;
-    private readonly IResourceRepositoryFactory _resourceRepositoryFactory;
-    private readonly ILogger<ScrapDownloadsService> _logger;
-
-    public ScrapDownloadsService(
-        IGraphSearch graphSearch,
-        ILogger<ScrapDownloadsService> logger,
-        IDownloadStreamProviderFactory downloadStreamProviderFactory,
-        IResourceRepositoryFactory resourceRepositoryFactory,
-        IPageRetrieverFactory pageRetrieverFactory,
-        IVisitedPageRepositoryFactory visitedPageRepositoryFactory,
-        ILinkCalculatorFactory linkCalculatorFactory)
-    {
-        _graphSearch = graphSearch;
-        _logger = logger;
-        _resourceRepositoryFactory = resourceRepositoryFactory;
-        _pageRetrieverFactory = pageRetrieverFactory;
-        _visitedPageRepositoryFactory = visitedPageRepositoryFactory;
-        _linkCalculatorFactory = linkCalculatorFactory;
-        _downloadStreamProviderFactory = downloadStreamProviderFactory;
-    }
 
     public async Task DownloadLinksAsync(Job job)
     {
-        var resourceRepository = await _resourceRepositoryFactory.BuildAsync(job);
+        var resourceRepository = await resourceRepositoryFactory.BuildAsync(job);
         var rootUri = job.RootUrl;
         var adjacencyXPath = job.AdjacencyXPath;
         job.ValidateResourceCapabilities();
@@ -50,15 +31,15 @@ public class ScrapDownloadsService : IScrapDownloadsService
         {
             var (info, stream) = x;
             await resourceRepository.UpsertAsync(info, stream);
-            _logger.LogInformation("Downloading {Url}", info.ResourceUrl);
+            logger.LogInformation("Downloading {Url}", info.ResourceUrl);
             var key = await resourceRepository.GetKeyAsync(info);
-            _logger.LogInformation("Downloaded to {Key}", key);
+            logger.LogInformation("Downloaded to {Key}", key);
         }
 
         ValueTask<bool> IsNotDownloaded(ResourceInfo info) =>
             IsNotDownloadedAsync(info, resourceRepository, job.DownloadAlways);
 
-        var downloadStreamProvider = _downloadStreamProviderFactory.Build(job);
+        var downloadStreamProvider = downloadStreamProviderFactory.Build(job);
 
         Task ProcessPageAsync(IPage page, int pageIndex)
         {
@@ -66,9 +47,13 @@ public class ScrapDownloadsService : IScrapDownloadsService
 
             Task ProcessResourceAsync() =>
                 ResourceLinks(privatePage, pageIndex, job.ResourceXPath).ToAsyncEnumerable()
-                    .WhereAwait(IsNotDownloaded)
-                    .SelectAwait(async resourceLink =>
-                        (x: resourceLink, stream: await downloadStreamProvider.GetStreamAsync(resourceLink.ResourceUrl)))
+                    .Where((info, _) => IsNotDownloaded(info))
+                    .Select(
+                        (Func<ResourceInfo, CancellationToken, ValueTask<(ResourceInfo x, Stream stream)>>)(
+                            async (resourceLink, _) =>
+                            (
+                                x: resourceLink,
+                                stream: await downloadStreamProvider.GetStreamAsync(resourceLink.ResourceUrl))))
                     .DoAwait(Download)
                     .ExecuteAsync();
 
@@ -80,7 +65,7 @@ public class ScrapDownloadsService : IScrapDownloadsService
                         Delay = TimeSpan.Zero,
                         OnRetry = async args =>
                         {
-                            _logger.LogWarning(
+                            logger.LogWarning(
                                 "Error #{RetryCount} processing page resources: {Message}. Reloading page and trying again...",
                                 args.AttemptNumber,
                                 args.Outcome.Exception?.Message);
@@ -92,12 +77,12 @@ public class ScrapDownloadsService : IScrapDownloadsService
                 .AsTask();
         }
 
-        var pageRetriever = _pageRetrieverFactory.Build(job);
-        var linkCalculator = _linkCalculatorFactory.Build(job);
-        var visitedPageRepository = _visitedPageRepositoryFactory.Build(job);
+        var pageRetriever = pageRetrieverFactory.Build(job);
+        var linkCalculator = linkCalculatorFactory.Build(job);
+        var visitedPageRepository = visitedPageRepositoryFactory.Build(job);
 
         var pipeline = Pages(rootUri, pageRetriever, adjacencyXPath, linkCalculator)
-            .Do(page => _logger.LogDebug("Processing page {PageUrl}", page.Uri))
+            .Do(page => logger.LogDebug("Processing page {PageUrl}", page.Uri))
             .DoAwait(ProcessPageAsync).DoAwait(page => visitedPageRepository.UpsertAsync(page.Uri));
 
         await pipeline.ExecuteAsync();
@@ -118,7 +103,7 @@ public class ScrapDownloadsService : IScrapDownloadsService
         IPageRetriever pageRetriever,
         XPath? adjacencyXPath,
         ILinkCalculator linkCalculator) =>
-        _graphSearch.SearchAsync(
+        graphSearch.SearchAsync(
             rootUri,
             pageRetriever.GetPageAsync,
             page => linkCalculator.CalculateLinks(page, adjacencyXPath));
@@ -140,7 +125,7 @@ public class ScrapDownloadsService : IScrapDownloadsService
         }
 
         var key = await resourceRepository.GetKeyAsync(info);
-        _logger.LogDebug("{Resource} already downloaded", key);
+        logger.LogDebug("{Resource} already downloaded", key);
 
         return false;
     }

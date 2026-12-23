@@ -2,15 +2,8 @@ using Microsoft.Extensions.Logging;
 
 namespace Scrap.Common.Graphs;
 
-public class DepthFirstGraphSearch : IGraphSearch
+public class DepthFirstGraphSearch(ILogger<DepthFirstGraphSearch> logger) : IGraphSearch
 {
-    private readonly ILogger<DepthFirstGraphSearch> _logger;
-
-    public DepthFirstGraphSearch(ILogger<DepthFirstGraphSearch> logger)
-    {
-        _logger = logger;
-    }
-
     public async IAsyncEnumerable<T> SearchAsync<TRef, T>(
         TRef startRef,
         Func<TRef, Task<T>> visit,
@@ -39,7 +32,7 @@ public class DepthFirstGraphSearch : IGraphSearch
                 unvisitedRefStack.Push(adjacentRef);
             }
 
-            _logger.LogInformation(
+            logger.LogInformation(
                 "{UnvisitedCount} unvisited refs found, {UnvisitedTotal} total",
                 unvisitedAdjacentRefs.Length,
                 unvisitedRefStack.Count);

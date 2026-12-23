@@ -4,15 +4,9 @@ using Scrap.Application.Scrap.One;
 namespace Scrap.CommandLine.Commands;
 
 [SuppressMessage("ReSharper", "ClassNeverInstantiated.Global")]
-internal sealed class ScrapVerb : IVerb<ScrapVerb, ScrapOneOptions>
+internal sealed class ScrapVerb(IScrapOneApplicationService scrapOneApplicationService)
+    : IVerb<ScrapVerb, ScrapOneOptions>
 {
-    private readonly IScrapOneApplicationService _scrapOneApplicationService;
-
-    public ScrapVerb(IScrapOneApplicationService scrapOneApplicationService)
-    {
-        _scrapOneApplicationService = scrapOneApplicationService;
-    }
-
     public async Task ExecuteAsync(ScrapOneOptions oneOptions) =>
-        await _scrapOneApplicationService.ScrapAsync(oneOptions);
+        await scrapOneApplicationService.ScrapAsync(oneOptions);
 }

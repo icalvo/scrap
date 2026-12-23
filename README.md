@@ -9,6 +9,8 @@ A scraping process walks through the structure of a web site and downloads speci
 
 ## Installation
 
+Requires the [.NET 10](https://dotnet.microsoft.com/download/dotnet/10.0) or [.NET 11](https://dotnet.microsoft.com/download/dotnet/11.0) SDK/runtime.
+
 ```
 > dotnet tool install --global scrap
 ```

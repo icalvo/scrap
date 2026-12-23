@@ -49,7 +49,7 @@ public class MemorySiteRepository : ISiteRepository
                             new TimeSpanJsonConverter(),
                             new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)
                         }
-                    }) ?? Array.Empty<SiteDataObject>();
+                    }) ?? [];
                 return siteDtos.Select(
                     x => new Site(
                         x.Name,

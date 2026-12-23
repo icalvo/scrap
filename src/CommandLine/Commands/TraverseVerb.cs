@@ -1,17 +1,12 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using Scrap.Application.Traversal;
+using Scrap.Common;
 
 namespace Scrap.CommandLine.Commands;
 
 [SuppressMessage("ReSharper", "ClassNeverInstantiated.Global")]
-internal sealed class TraverseVerb : IVerb<TraverseVerb, TraverseOptions>
+internal sealed class TraverseVerb(ITraversalApplicationService traversalApplicationService)
+    : IVerb<TraverseVerb, TraverseOptions>
 {
-    private readonly ITraversalApplicationService _traversalApplicationService;
-
-    public TraverseVerb(ITraversalApplicationService traversalApplicationService)
-    {
-        _traversalApplicationService = traversalApplicationService;
-    }
-
-    public Task ExecuteAsync(TraverseOptions options) => _traversalApplicationService.TraverseAsync(options).ForEachAsync(x => Console.WriteLine(x));
+    public Task ExecuteAsync(TraverseOptions options) => traversalApplicationService.TraverseAsync(options).ForEachAsync(x => Console.WriteLine(x));
 }

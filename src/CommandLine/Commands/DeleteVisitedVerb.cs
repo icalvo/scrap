@@ -4,19 +4,13 @@ using Scrap.Application.VisitedPages;
 namespace Scrap.CommandLine.Commands;
 
 [SuppressMessage("ReSharper", "ClassNeverInstantiated.Global")]
-internal sealed class DeleteVisitedVerb : IVerb<DeleteVisitedVerb, DeleteVisitedOptions>
+internal sealed class DeleteVisitedVerb(IVisitedPagesApplicationService visitedPagesApplicationService)
+    : IVerb<DeleteVisitedVerb, DeleteVisitedOptions>
 {
-    private readonly IVisitedPagesApplicationService _visitedPagesApplicationService;
-
-    public DeleteVisitedVerb(IVisitedPagesApplicationService visitedPagesApplicationService)
-    {
-        _visitedPagesApplicationService = visitedPagesApplicationService;
-    }
-
     public async Task ExecuteAsync(DeleteVisitedOptions options)
     {
         var search = options.Search ?? ConsoleTools.ConsoleInput().First();
-        var result = _visitedPagesApplicationService.SearchAsync(search);
+        var result = visitedPagesApplicationService.SearchAsync(search);
         await foreach (var uri in result)
         {
             Console.WriteLine(uri);
@@ -24,7 +18,7 @@ internal sealed class DeleteVisitedVerb : IVerb<DeleteVisitedVerb, DeleteVisited
 
         Console.WriteLine();
         Console.WriteLine("Deleting...");
-        await _visitedPagesApplicationService.DeleteAsync(search);
+        await visitedPagesApplicationService.DeleteAsync(search);
         Console.WriteLine("Finished!");
     }
 }

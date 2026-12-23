@@ -33,6 +33,24 @@ public static class EnumerableExtensions
 
     public static Task ExecuteAsync<T>(this IAsyncEnumerable<T> source) => source.ForEachAsync(_ => { });
 
+    public static async Task ForEachAsync<T>(this IAsyncEnumerable<T> source, Action<T> action)
+    {
+        await foreach (var item in source)
+        {
+            action(item);
+        }
+    }
+
+    public static async Task ForEachAsync<T>(this IAsyncEnumerable<T> source, Action<T, int> action)
+    {
+        var i = 0;
+        await foreach (var item in source)
+        {
+            action(item, i);
+            i++;
+        }
+    }
+
     public static void ForEach<T>(this IEnumerable<T> source, Action<T> itemAction, Action noElementsAction)
     {
         var i = 0;

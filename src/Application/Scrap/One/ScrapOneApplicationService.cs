@@ -3,22 +3,14 @@ using Scrap.Domain.Jobs;
 
 namespace Scrap.Application.Scrap.One;
 
-public class ScrapOneApplicationService : IScrapOneApplicationService
+public class ScrapOneApplicationService(IJobBuilder jobBuilder, ISingleScrapService singleScrapService)
+    : IScrapOneApplicationService
 {
-    private readonly IJobBuilder _jobBuilder;
-    private readonly ISingleScrapService _singleScrapService;
-
-    public ScrapOneApplicationService(IJobBuilder jobBuilder, ISingleScrapService singleScrapService)
-    {
-        _jobBuilder = jobBuilder;
-        _singleScrapService = singleScrapService;
-    }
-
     public Task ScrapAsync(IScrapOneCommand oneCommand) =>
-        _jobBuilder.BuildJobAsync(
+        jobBuilder.BuildJobAsync(
             oneCommand.NameOrRootUrl,
             oneCommand.FullScan,
             oneCommand.DownloadAlways,
             oneCommand.DisableMarkingVisited,
-            oneCommand.DisableResourceWrites).DoAsync(x => _singleScrapService.ExecuteJobAsync(x.siteName, x.job));
+            oneCommand.DisableResourceWrites).DoAsync(x => singleScrapService.ExecuteJobAsync(x.siteName, x.job));
 }

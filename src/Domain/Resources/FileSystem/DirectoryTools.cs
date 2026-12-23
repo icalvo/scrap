@@ -1,22 +1,15 @@
 ﻿namespace Scrap.Domain.Resources.FileSystem;
 
-public class DirectoryTools
+public class DirectoryTools(IRawFileSystem fileSystem)
 {
-    private readonly IRawFileSystem _fileSystem;
-
-    public DirectoryTools(IRawFileSystem fileSystem)
-    {
-        _fileSystem = fileSystem;
-    }
-
     public async Task CreateIfNotExistAsync(string path)
     {
-        if (!await _fileSystem.DirectoryExistsAsync(path))
+        if (!await fileSystem.DirectoryExistsAsync(path))
         {
-            await _fileSystem.DirectoryCreateAsync(path);
+            await fileSystem.DirectoryCreateAsync(path);
         }
     }
 
-    public Task CreateAsync(string path) => _fileSystem.DirectoryCreateAsync(path);
-    public Task<bool> ExistsAsync(string path) => _fileSystem.DirectoryExistsAsync(path);
+    public Task CreateAsync(string path) => fileSystem.DirectoryCreateAsync(path);
+    public Task<bool> ExistsAsync(string path) => fileSystem.DirectoryExistsAsync(path);
 }

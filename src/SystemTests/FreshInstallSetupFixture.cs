@@ -28,10 +28,12 @@ public class FreshInstallSetupFixture : IDisposable
         DirectoryEx.DeleteIfExists(InstallFullPath, true);
         Directory.CreateDirectory(InstallFullPath);
 
+        var versionProps =
+            $"/p:Version=\"{version}\" /p:PackageVersion=\"{version}\" /p:AssemblyVersion=\"{mainVersion}\" /p:FileVersion=\"{mainVersion}\" /p:InformationalVersion=\"{version}\" /p:IncludeSourceRevisionInInformationalVersion=false";
         RunAndCheck(
             "dotnet",
-            $"build ./CommandLine/CommandLine.csproj /p:Version=\"{version}\" /p:AssemblyVersion=\"{mainVersion}\" /p:FileVersion=\"{mainVersion}\" /p:InformationalVersion=\"{version}\"");
-        RunAndCheck("dotnet", $"pack /p:PackageVersion=\"{version}\" --no-build", outputToConsole: true);
+            $"pack ./CommandLine/CommandLine.csproj -c Release {versionProps}",
+            outputToConsole: true);
         RunAndCheck(
             "dotnet",
             $"tool install scrap --tool-path \"{InstallFullPath}\" --add-source ./CommandLine/nupkg/ --version {version}");

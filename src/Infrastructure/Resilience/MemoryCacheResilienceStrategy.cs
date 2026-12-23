@@ -5,28 +5,17 @@ using Scrap.Infrastructure;
 
 namespace Scrap.Infrastructure.Resilience;
 
-internal sealed class MemoryCacheResilienceStrategy : ResilienceStrategy
+internal sealed class MemoryCacheResilienceStrategy(IMemoryCache cache, TimeSpan ttl, ILogger logger) : ResilienceStrategy
 {
-    private readonly IMemoryCache _cache;
-    private readonly TimeSpan _ttl;
-    private readonly ILogger _logger;
-
-    public MemoryCacheResilienceStrategy(IMemoryCache cache, TimeSpan ttl, ILogger logger)
-    {
-        _cache = cache;
-        _ttl = ttl;
-        _logger = logger;
-    }
-
     protected override async ValueTask<Outcome<TResult>> ExecuteCore<TResult, TState>(
         Func<ResilienceContext, TState, ValueTask<Outcome<TResult>>> callback,
         ResilienceContext context,
         TState state)
     {
         var key = context.OperationKey;
-        if (!string.IsNullOrEmpty(key) && _cache.TryGetValue(key, out TResult? cached) && cached is not null)
+        if (!string.IsNullOrEmpty(key) && cache.TryGetValue(key, out TResult? cached) && cached is not null)
         {
-            _logger.LogRequest("CACHED", key);
+            logger.LogRequest("CACHED", key);
             return Outcome.FromResult(cached);
         }
 
@@ -34,7 +23,7 @@ internal sealed class MemoryCacheResilienceStrategy : ResilienceStrategy
 
         if (!string.IsNullOrEmpty(key) && outcome is { Exception: null, Result: not null })
         {
-            _cache.Set(key, outcome.Result, _ttl);
+            cache.Set(key, outcome.Result, ttl);
         }
 
         return outcome;

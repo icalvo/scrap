@@ -9,14 +9,16 @@ namespace Scrap.Tests.Unit;
 public class GraphSearchTests
 {
     [Fact]
-    public void DepthFirstSearch_Test1()
+    public async Task DepthFirstSearch_Test1()
     {
         var adj = new Dictionary<string, string[]>
         {
-            { "a", new[] { "b", "c" } }, { "b", new[] { "a" } }, { "c", Array.Empty<string>() }
+            ["a"] = ["b", "c"],
+            ["b"] = ["a"],
+            ["c"] = []
         };
         var dfs = new DepthFirstGraphSearch(Mock.Of<ILogger<DepthFirstGraphSearch>>());
-        var result = dfs.SearchAsync("a", Task.FromResult, s => adj[s].ToAsyncEnumerable()).ToEnumerable();
+        var result = await dfs.SearchAsync("a", Task.FromResult, s => adj[s].ToAsyncEnumerable()).ToArrayAsync();
 
         result.Should().BeEquivalentTo("a", "b", "c");
     }

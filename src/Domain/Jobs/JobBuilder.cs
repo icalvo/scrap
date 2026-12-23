@@ -8,25 +8,12 @@ using SharpX;
 
 namespace Scrap.Domain.Jobs;
 
-public class JobBuilder : IJobBuilder
+public class JobBuilder(
+    ISiteRepository sitesRepository,
+    IConfiguration configuration,
+    IResourceRepositoryConfigurationValidator repositoryConfigurationValidator,
+    ILogger<JobBuilder> logger) : IJobBuilder
 {
-    private readonly ISiteRepository _sitesRepository;
-    private readonly IConfiguration _configuration;
-    private readonly ILogger<JobBuilder> _logger;
-    private readonly IResourceRepositoryConfigurationValidator _repositoryConfigurationValidator;
-
-    public JobBuilder(
-        ISiteRepository sitesRepository,
-        IConfiguration configuration,
-        IResourceRepositoryConfigurationValidator repositoryConfigurationValidator,
-        ILogger<JobBuilder> logger)
-    {
-        _sitesRepository = sitesRepository;
-        _configuration = configuration;
-        _logger = logger;
-        _repositoryConfigurationValidator = repositoryConfigurationValidator;
-    }
-
     public Task<Maybe<(Job, string)>> BuildJobAsync(
         Maybe<NameOrRootUrl> argNameOrRootUrl,
         bool? fullScan,
@@ -34,9 +21,9 @@ public class JobBuilder : IJobBuilder
         bool? disableMarkingVisited,
         bool? disableResourceWrites)
     {
-        Debug.Assert(_configuration != null, nameof(_configuration) + " != null");
-        var envName = _configuration.SiteName();
-        var envRootUrl = _configuration.SiteRootUrl();
+        Debug.Assert(configuration != null, nameof(configuration) + " != null");
+        var envName = configuration.SiteName();
+        var envRootUrl = configuration.SiteRootUrl();
 
         var argRootUrl = argNameOrRootUrl.Map(nr => nr.MatchRootUrl(x => x.AbsoluteUri), Maybe.Nothing<string>)
             .FromJust();
@@ -44,7 +31,7 @@ public class JobBuilder : IJobBuilder
         return GetSiteAsync(argNameOrRootUrl, NameOrRootUrl.Create(envName, envRootUrl.TryBuildUri())).MapAsync(
             site =>
             {
-                _logger.LogInformation("Site: {Site}", site.Name);
+                logger.LogInformation("Site: {Site}", site.Name);
 
                 var jobDto = BuildJob(
                     site,
@@ -73,7 +60,7 @@ public class JobBuilder : IJobBuilder
             AsyncLazy.Create(
                 async () =>
                 {
-                    await _repositoryConfigurationValidator.ValidateAsync(site.ResourceRepoArgs);
+                    await repositoryConfigurationValidator.ValidateAsync(site.ResourceRepoArgs);
                     return site.ResourceRepoArgs ?? throw new ArgumentNullException();
                 }),
             site.AdjacencyXPath,
@@ -92,27 +79,27 @@ public class JobBuilder : IJobBuilder
         return maybeNameOrUrl.Map(
             either => either
                 .MatchNameFirst(
-                    n => _sitesRepository.GetByNameAsync(n)
-                        .DoIfNothingAsync(() => _logger.LogWarning("Couldn't find site {Name}", n)),
+                    n => sitesRepository.GetByNameAsync(n)
+                        .DoIfNothingAsync(() => logger.LogWarning("Couldn't find site {Name}", n)),
                     uri => FindByRootUrl(uri.AbsoluteUri)).DoIfNothingAsync(
-                    () => _logger.LogWarning("No single site was found, nothing will be done")),
+                    () => logger.LogWarning("No single site was found, nothing will be done")),
             () =>
             {
-                _logger.LogWarning(
+                logger.LogWarning(
                     "No data was provided for locating a site (name or root URL in arguments or environment)");
                 return Task.FromResult(Maybe.Nothing<Site>());
             });
 
         async Task<Maybe<Site>> FindByRootUrl(string r)
         {
-            var sites = await _sitesRepository.FindByRootUrlAsync(r).ToArrayAsync();
+            var sites = await sitesRepository.FindByRootUrlAsync(r).ToArrayAsync();
             switch (sites.Length)
             {
                 case 0:
-                    _logger.LogError("No site matches with {RootUrl}", r);
+                    logger.LogError("No site matches with {RootUrl}", r);
                     return Maybe.Nothing<Site>();
                 case > 1:
-                    _logger.LogError("More than one site matched with {RootUrl}", r);
+                    logger.LogError("More than one site matched with {RootUrl}", r);
                     return Maybe.Nothing<Site>();
                 default:
                     return Maybe.Just(sites[0]);

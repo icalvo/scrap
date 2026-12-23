@@ -8,23 +8,15 @@ using Scrap.Domain.Resources.FileSystem;
 namespace Scrap.CommandLine.Commands;
 
 [SuppressMessage("ReSharper", "ClassNeverInstantiated.Global")]
-internal sealed class ConfigureVerb : IVerb<ConfigureVerb, ConfigureOptions>
+internal sealed class ConfigureVerb(
+    IConfiguration configuration,
+    IFileSystemFactory fileSystemFactory) : IVerb<ConfigureVerb, ConfigureOptions>
 {
-    private readonly IConfiguration _configuration;
-    private readonly IFileSystemFactory _fileSystemFactory;
     public const string Name = "configure";
-
-    public ConfigureVerb(
-        IConfiguration configuration,
-        IFileSystemFactory fileSystemFactory)
-    {
-        _configuration = configuration;
-        _fileSystemFactory = fileSystemFactory;
-    }
 
     public async Task ExecuteAsync(ConfigureOptions settings)
     {
-        var fileSystem = await _fileSystemFactory.BuildAsync(null);
+        var fileSystem = await fileSystemFactory.BuildAsync(null);
         if (settings.Key == null)
         {
             await ConfigureInteractiveAsync(fileSystem);
@@ -37,9 +29,9 @@ internal sealed class ConfigureVerb : IVerb<ConfigureVerb, ConfigureOptions>
 
     private async Task ConfigureInteractiveAsync(IFileSystem fileSystem)
     {
-        Debug.Assert(_configuration != null, nameof(_configuration) + " != null");
-        Console.WriteLine($"File system: {_fileSystemFactory.FileSystemType}");
-        var globalUserConfigPath = _configuration.GlobalUserConfigPath() ?? fileSystem.DefaultGlobalUserConfigFile;
+        Debug.Assert(configuration != null, nameof(configuration) + " != null");
+        Console.WriteLine($"File system: {fileSystemFactory.FileSystemType}");
+        var globalUserConfigPath = configuration.GlobalUserConfigPath() ?? fileSystem.DefaultGlobalUserConfigFile;
         var globalUserConfigFolder = fileSystem.Path.GetDirectoryName(globalUserConfigPath);
 
 
@@ -102,8 +94,8 @@ internal sealed class ConfigureVerb : IVerb<ConfigureVerb, ConfigureOptions>
 
     private async Task ConfigureNonInteractiveAsync(IFileSystem fileSystem, string key, string? value = null)
     {
-        Debug.Assert(_configuration != null, nameof(_configuration) + " != null");
-        var globalUserConfigPath = _configuration.GlobalUserConfigPath() ?? fileSystem.DefaultGlobalUserConfigFile;
+        Debug.Assert(configuration != null, nameof(configuration) + " != null");
+        var globalUserConfigPath = configuration.GlobalUserConfigPath() ?? fileSystem.DefaultGlobalUserConfigFile;
         var globalUserConfigFolder = fileSystem.Path.GetDirectoryName(globalUserConfigPath);
         await fileSystem.Directory.CreateIfNotExistAsync(globalUserConfigFolder);
         if (await fileSystem.File.ExistsAsync(globalUserConfigPath))
@@ -133,7 +125,7 @@ internal sealed class ConfigureVerb : IVerb<ConfigureVerb, ConfigureOptions>
         }
 
         var updater = new JsonUpdater(fileSystem, globalUserConfigPath);
-        await updater.AddOrUpdateAsync(new[] { new KeyValuePair<string, object?>(key, value) });
+        await updater.AddOrUpdateAsync([new KeyValuePair<string, object?>(key, value)]);
         Console.WriteLine($"{key}={value}");
     }
 

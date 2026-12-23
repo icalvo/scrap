@@ -6,25 +6,18 @@ using Scrap.Domain.Resources.FileSystem;
 
 namespace Scrap.Infrastructure.FileSystems;
 
-public class DropboxFileSystem : IRawFileSystem
+public class DropboxFileSystem(DropboxClient client) : IRawFileSystem
 {
-    private readonly DropboxClient _client;
-
     public static async Task<DropboxFileSystem> CreateAsync(string appKey, IDropboxRefreshTokenRepository tokenRepository, IOAuthCodeGetter getter)
     {
         return new DropboxFileSystem(await GetDropboxClientAsync(appKey, tokenRepository, getter));
-    }
-
-    public DropboxFileSystem(DropboxClient client)
-    {
-        _client = client;
     }
 
     public async Task DirectoryCreateAsync(string path)
     {
         try
         {
-            await _client.Files.CreateFolderV2Async(path);
+            await client.Files.CreateFolderV2Async(path);
         }
         catch (ApiException<CreateFolderError> ex)
         {
@@ -37,7 +30,7 @@ public class DropboxFileSystem : IRawFileSystem
     {
         try
         {
-            var _ = await _client.Files.GetMetadataAsync(path);
+            var _ = await client.Files.GetMetadataAsync(path);
             return true;
         }
         catch
@@ -50,20 +43,20 @@ public class DropboxFileSystem : IRawFileSystem
 
     public Task FileWriteAsync(string destinationPath, Stream stream)
     {
-        return _client.Files.UploadAsync(destinationPath, WriteMode.Overwrite.Instance, body: stream);
+        return client.Files.UploadAsync(destinationPath, WriteMode.Overwrite.Instance, body: stream);
     }
 
     public Task FileWriteAllTextAsync(string filePath, string content) =>
-        _client.Files.UploadAsync(filePath, body: new MemoryStream(Encoding.UTF8.GetBytes(content)));
+        client.Files.UploadAsync(filePath, body: new MemoryStream(Encoding.UTF8.GetBytes(content)));
 
     public async Task<Stream> FileOpenReadAsync(string filePath) =>
-        await (await _client.Files.DownloadAsync(filePath)).GetContentAsStreamAsync();
+        await (await client.Files.DownloadAsync(filePath)).GetContentAsStreamAsync();
 
     public string PathCombine(string baseDirectory, string filePath) =>
         baseDirectory.TrimEnd('/') + "/" + filePath.TrimStart('/');
 
     public async Task<string> FileReadAllTextAsync(string filePath) =>
-        await (await _client.Files.DownloadAsync(filePath)).GetContentAsStringAsync();
+        await (await client.Files.DownloadAsync(filePath)).GetContentAsStringAsync();
 
     public string PathGetRelativePath(string relativeTo, string path) =>
         path.StartsWith(relativeTo) ? path[relativeTo.Length..] : path;
@@ -95,14 +88,14 @@ public class DropboxFileSystem : IRawFileSystem
         string? existingRefreshToken = await tokenRepository.GetTokenAsync();
 
 
-        var (refreshToken, client) = await GetDropboxClientAuxAsync(appKey, existingRefreshToken, getter);
+        var (refreshToken, dropboxClient) = await GetDropboxClientAuxAsync(appKey, existingRefreshToken, getter);
 
         if (existingRefreshToken != refreshToken)
         {
             await tokenRepository.WriteTokenAsync(refreshToken);
         }
 
-        return client;
+        return dropboxClient;
     }
 
     private static async Task<(string refreshToken, DropboxClient client)> GetDropboxClientAuxAsync(
@@ -153,12 +146,12 @@ public class DropboxFileSystem : IRawFileSystem
                 appKey: appKey,
                 redirectUri: null,
                 codeVerifier: codeVerifier);
-            var client = new DropboxClient(
+            var newClient = new DropboxClient(
                 oauth2AccessToken: tokenResult.AccessToken,
                 oauth2RefreshToken: tokenResult.RefreshToken,
                 oauth2AccessTokenExpiresAt: tokenResult.ExpiresAt ?? default,
                 appKey: appKey);
-            return (tokenResult.RefreshToken, client);
+            return (tokenResult.RefreshToken, newClient);
         }
     }
 }

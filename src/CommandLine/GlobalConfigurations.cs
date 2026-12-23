@@ -5,10 +5,9 @@ namespace Scrap.CommandLine;
 public static class GlobalConfigurations
 {
     public static IEnumerable<GlobalConfig> GetGlobalConfigs(string globalUserConfigFolder) =>
-        new[]
-        {
+        [
             new GlobalConfig(
-                new[] { ConfigKeys.Sites, ConfigKeys.Definitions },
+                [ConfigKeys.Sites, ConfigKeys.Definitions],
                 Path.Combine(globalUserConfigFolder, "sites.json"),
                 "Path for sites JSON"),
             new GlobalConfig(
@@ -21,5 +20,5 @@ public static class GlobalConfigurations
                 null,
                 "Base download path for your file-based resource repository",
                 true)
-        };
+        ];
 }

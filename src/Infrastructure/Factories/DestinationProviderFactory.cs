@@ -3,20 +3,12 @@ using Scrap.Domain.Resources.FileSystem;
 
 namespace Scrap.Infrastructure.Factories;
 
-public class DestinationProviderFactory : IDestinationProviderFactory
+public class DestinationProviderFactory(ILoggerFactory loggerFactory, IFileSystemFactory fileSystemFactory)
+    : IDestinationProviderFactory
 {
-    private readonly ILoggerFactory _loggerFactory;
-    private readonly IFileSystemFactory _fileSystemFactory;
-
-    public DestinationProviderFactory(ILoggerFactory loggerFactory, IFileSystemFactory fileSystemFactory)
-    {
-        _loggerFactory = loggerFactory;
-        _fileSystemFactory = fileSystemFactory;
-    }
-
     public async Task<IDestinationProvider> BuildAsync(
         FileSystemResourceRepositoryConfiguration cfg)
     {
-        return new CompiledDestinationProvider(cfg, await _fileSystemFactory.BuildAsync(true), _loggerFactory.CreateLogger<CompiledDestinationProvider>());
+        return new CompiledDestinationProvider(cfg, await fileSystemFactory.BuildAsync(true), loggerFactory.CreateLogger<CompiledDestinationProvider>());
     }
 }

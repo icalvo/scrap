@@ -8,22 +8,12 @@ using Scrap.Domain.Pages;
 
 namespace Scrap.Domain.Resources.FileSystem;
 
-public class CompiledDestinationProvider : IDestinationProvider
+public class CompiledDestinationProvider(
+    FileSystemResourceRepositoryConfiguration config,
+    IFileSystem fileSystem,
+    ILogger<CompiledDestinationProvider> logger) : IDestinationProvider
 {
-    private readonly FileSystemResourceRepositoryConfiguration _config;
-    private readonly ILogger<CompiledDestinationProvider> _logger;
     private static IDestinationProvider? _destinationProvider;
-    private readonly IFileSystem _fileSystem;
-
-    public CompiledDestinationProvider(
-        FileSystemResourceRepositoryConfiguration config,
-        IFileSystem fileSystem,
-        ILogger<CompiledDestinationProvider> logger)
-    {
-        _config = config;
-        _logger = logger;
-        _fileSystem = fileSystem;
-    }
 
     public async Task<string> GetDestinationAsync(
         string destinationRootFolder,
@@ -50,9 +40,9 @@ public class CompiledDestinationProvider : IDestinationProvider
             return _destinationProvider;
         }
 
-        var destinationFolderPattern = _config.PathFragments;
+        var destinationFolderPattern = config.PathFragments;
         var sourceCode = await GenerateSourceCodeAsync(destinationFolderPattern);
-        _logger.LogTrace("Source: {SourceCode}", Environment.NewLine + sourceCode);
+        logger.LogTrace("Source: {SourceCode}", Environment.NewLine + sourceCode);
         var assembly = CompileSourceCode(sourceCode);
         _destinationProvider = CreateDestinationProviderInstance(assembly);
         return _destinationProvider;
@@ -78,23 +68,29 @@ public class CompiledDestinationProvider : IDestinationProvider
 
     private Assembly CompileSourceCode(string sourceCode)
     {
-        _logger.LogTrace("Compiling destination expression...");
+        logger.LogTrace("Compiling destination expression...");
         var syntaxTree = CSharpSyntaxTree.ParseText(sourceCode);
 
         // define other necessary objects for compilation
         var assemblyName = Path.GetRandomFileName();
 
-        var references = Net80.References.All.Concat(
-            new[]
-            {
+#if NET11_0
+        var frameworkReferences = Net110.References.All;
+#elif NET10_0
+        var frameworkReferences = Net100.References.All;
+#else
+#error Unsupported target framework
+#endif
+        var references = frameworkReferences.Concat(
+            [
                 MetadataReference.CreateFromFile(typeof(IDestinationProvider).Assembly.Location),
                 MetadataReference.CreateFromFile(typeof(HtmlDocument).Assembly.Location)
-            }).ToArray();
+            ]).ToArray();
 
         // analyse and generate IL code from syntax tree
         var compilation = CSharpCompilation.Create(
             assemblyName,
-            new[] { syntaxTree },
+            [syntaxTree],
             references,
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
 
@@ -110,10 +106,10 @@ public class CompiledDestinationProvider : IDestinationProvider
 
             foreach (var diagnostic in failures)
             {
-                _logger.LogTrace("{Message} at {Location}", diagnostic, LocationText(diagnostic));
+                logger.LogTrace("{Message} at {Location}", diagnostic, LocationText(diagnostic));
             }
 
-            _logger.LogTrace("SOURCE CODE: {SourceCode}", sourceCode);
+            logger.LogTrace("SOURCE CODE: {SourceCode}", sourceCode);
 
             throw new Exception($"Compilation error: {failures[0]} at {LocationText(failures[0])}.");
         }
@@ -144,7 +140,7 @@ public class CompiledDestinationProvider : IDestinationProvider
     {
         var typeName = "Scrap.Resources.FileSystem.TemplateDestinationProvider";
         var type = assembly.GetType(typeName) ?? throw new Exception($"Type {typeName} not found");
-        var obj = Activator.CreateInstance(type, _fileSystem) ?? throw new Exception("Could not activate instance");
+        var obj = Activator.CreateInstance(type, fileSystem) ?? throw new Exception("Could not activate instance");
 
         return (IDestinationProvider)obj;
     }

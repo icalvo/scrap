@@ -13,8 +13,10 @@
     <File Path="../.gitignore" />
     <File Path="../CHANGELOG.md" />
     <File Path="../Directory.Packages.props" />
+    <File Path="Directory.Build.props" />
     <File Path="../LICENSE" />
     <File Path="../README.md" />
+    <File Path="../.nugetflow.json" />
     <File Path="../global.json" />
   </Folder>
   <Folder Name="/Tests/">

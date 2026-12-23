@@ -2,17 +2,8 @@
 
 namespace Scrap.Domain.Pages;
 
-public class LinkCalculator : ILinkCalculator
+public class LinkCalculator(ILogger<LinkCalculator> logger, IVisitedPageRepository visitedPageRepository) : ILinkCalculator
 {
-    private readonly ILogger<LinkCalculator> _logger;
-    private readonly IVisitedPageRepository _visitedPageRepository;
-
-    public LinkCalculator(ILogger<LinkCalculator> logger, IVisitedPageRepository visitedPageRepository)
-    {
-        _logger = logger;
-        _visitedPageRepository = visitedPageRepository;
-    }
-
     public async IAsyncEnumerable<Uri> CalculateLinks(IPage page, XPath? adjacencyXPath)
     {
         if (adjacencyXPath == null)
@@ -23,15 +14,15 @@ public class LinkCalculator : ILinkCalculator
         var links = page.Links(adjacencyXPath).ToArray();
         if (links.Length == 0)
         {
-            _logger.LogTrace("No links at {PageUri}", page.Uri);
+            logger.LogTrace("No links at {PageUri}", page.Uri);
             yield break;
         }
 
         foreach (var link in links)
         {
-            if (await _visitedPageRepository.ExistsAsync(link))
+            if (await visitedPageRepository.ExistsAsync(link))
             {
-                _logger.LogDebug("Page {Link} already visited", link);
+                logger.LogDebug("Page {Link} already visited", link);
                 continue;
             }
 

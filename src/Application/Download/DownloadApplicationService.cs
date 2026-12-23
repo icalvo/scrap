@@ -7,30 +7,15 @@ using Scrap.Domain.Resources;
 
 namespace Scrap.Application.Download;
 
-public class DownloadApplicationService : IDownloadApplicationService
+public class DownloadApplicationService(
+    IPageRetrieverFactory pageRetrieverFactory,
+    IResourceRepositoryFactory resourceRepositoryFactory,
+    IDownloadStreamProviderFactory downloadStreamProviderFactory,
+    IJobBuilder jobBuilder,
+    ILogger<DownloadApplicationService> logger) : IDownloadApplicationService
 {
-    private readonly IDownloadStreamProviderFactory _downloadStreamProviderFactory;
-    private readonly IPageRetrieverFactory _pageRetrieverFactory;
-    private readonly IResourceRepositoryFactory _resourceRepositoryFactory;
-    private readonly IJobBuilder _jobBuilder;
-    private readonly ILogger<DownloadApplicationService> _logger;
-
-    public DownloadApplicationService(
-        IPageRetrieverFactory pageRetrieverFactory,
-        IResourceRepositoryFactory resourceRepositoryFactory,
-        IDownloadStreamProviderFactory downloadStreamProviderFactory,
-        IJobBuilder jobBuilder,
-        ILogger<DownloadApplicationService> logger)
-    {
-        _pageRetrieverFactory = pageRetrieverFactory;
-        _resourceRepositoryFactory = resourceRepositoryFactory;
-        _downloadStreamProviderFactory = downloadStreamProviderFactory;
-        _jobBuilder = jobBuilder;
-        _logger = logger;
-    }
-
     public Task DownloadAsync(IDownloadCommand command) =>
-        _jobBuilder.BuildJobAsync(command.NameOrRootUrl, false, command.DownloadAlways, true, false)
+        jobBuilder.BuildJobAsync(command.NameOrRootUrl, false, command.DownloadAlways, true, false)
             .DoAsync(x => DownloadAsync(x.job, command));
 
     private async Task DownloadAsync(Job job, IDownloadCommand command)
@@ -38,19 +23,19 @@ public class DownloadApplicationService : IDownloadApplicationService
         if (job.ResourceType != ResourceType.DownloadLink)
         {
             throw new Exception();
-        } 
-        
-        var resourceRepository = await _resourceRepositoryFactory.BuildAsync(job);
-        var pageRetriever = _pageRetrieverFactory.Build(job);
+        }
+
+        var resourceRepository = await resourceRepositoryFactory.BuildAsync(job);
+        var pageRetriever = pageRetrieverFactory.Build(job);
         var page = await pageRetriever.GetPageAsync(command.PageUrl);
 
         var info = new ResourceInfo(page, command.PageIndex, command.ResourceUrl, command.ResourceIndex);
         if (await IsNotDownloadedAsync(info, resourceRepository, job.DownloadAlways))
         {
-            var downloadStreamProvider = _downloadStreamProviderFactory.Build(job);
+            var downloadStreamProvider = downloadStreamProviderFactory.Build(job);
             var stream = await downloadStreamProvider.GetStreamAsync(command.ResourceUrl);
             await resourceRepository.UpsertAsync(info, stream);
-            _logger.LogInformation(
+            logger.LogInformation(
                 "Downloaded {Url} to {Key}",
                 info.ResourceUrl,
                 await resourceRepository.GetKeyAsync(info));
@@ -74,7 +59,7 @@ public class DownloadApplicationService : IDownloadApplicationService
         }
 
         var key = await resourceRepository.GetKeyAsync(info);
-        _logger.LogDebug("{Resource} already downloaded", key);
+        logger.LogDebug("{Resource} already downloaded", key);
 
         return false;
     }

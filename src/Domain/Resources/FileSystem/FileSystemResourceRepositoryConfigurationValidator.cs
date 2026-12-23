@@ -1,13 +1,6 @@
 namespace Scrap.Domain.Resources.FileSystem;
 
-public class FileSystemResourceRepositoryConfigurationValidator
+public class FileSystemResourceRepositoryConfigurationValidator(IDestinationProvider destinationProvider)
 {
-    private readonly IDestinationProvider _destinationProvider;
-
-    public FileSystemResourceRepositoryConfigurationValidator(IDestinationProvider destinationProvider)
-    {
-        _destinationProvider = destinationProvider;
-    }
-
-    public Task ValidateAsync() => _destinationProvider.ValidateAsync();
+    public Task ValidateAsync() => destinationProvider.ValidateAsync();
 }

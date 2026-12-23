@@ -4,22 +4,13 @@ using Scrap.Application.Download;
 namespace Scrap.CommandLine.Commands;
 
 [SuppressMessage("ReSharper", "ClassNeverInstantiated.Global")]
-internal sealed class DownloadVerb : IVerb<DownloadVerb, DownloadOptions>
+internal sealed class DownloadVerb(
+    IGlobalConfigurationChecker checker,
+    IDownloadApplicationService downloadApplicationService) : IVerb<DownloadVerb, DownloadOptions>
 {
-    private readonly IGlobalConfigurationChecker _checker;
-    private readonly IDownloadApplicationService _downloadApplicationService;
-
-    public DownloadVerb(
-        IGlobalConfigurationChecker checker,
-        IDownloadApplicationService downloadApplicationService)
-    {
-        _checker = checker;
-        _downloadApplicationService = downloadApplicationService;
-    }
-
     public async Task ExecuteAsync(DownloadOptions settings)
     {
-        await _checker.EnsureGlobalConfigurationAsync();
+        await checker.EnsureGlobalConfigurationAsync();
 
         var inputLines = settings.ResourceLines ?? ConsoleTools.ConsoleInput();
         foreach (var line in inputLines)
@@ -37,7 +28,7 @@ internal sealed class DownloadVerb : IVerb<DownloadVerb, DownloadOptions>
                 pageIndex,
                 resourceUrl,
                 resourceIndex);
-            await _downloadApplicationService.DownloadAsync(cmd);
+            await downloadApplicationService.DownloadAsync(cmd);
             Console.WriteLine($"Downloaded {resourceUrl}");
         }
     }

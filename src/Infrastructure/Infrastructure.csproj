@@ -1,13 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
     <RootNamespace>Scrap.Infrastructure</RootNamespace>
-    <LangVersion>default</LangVersion>
     <IsPackable>false</IsPackable>
-    <ImplicitUsings>true</ImplicitUsings>
-    <Nullable>enable</Nullable>
-    <WarningsAsErrors>CS8600;CS8601;CS8602;CS8603;CS8604</WarningsAsErrors>
+    <WarningsAsErrors>CS8600;CS8601;CS8602;CS8603;CS8604;Nullable</WarningsAsErrors>
     <AssemblyName>Scrap.Infrastructure</AssemblyName>
   </PropertyGroup>
 

@@ -9,18 +9,9 @@ using Scrap.Infrastructure.Resilience;
 
 namespace Scrap.Infrastructure.Factories;
 
-public class AsyncPolicyFactory : IAsyncPolicyFactory
+public class AsyncPolicyFactory(IMemoryCache memoryCache, ILoggerFactory loggerFactory) : IAsyncPolicyFactory
 {
     private static readonly TimeSpan DefaultCacheTtl = TimeSpan.FromMinutes(5);
-
-    private readonly IMemoryCache _memoryCache;
-    private readonly ILoggerFactory _loggerFactory;
-
-    public AsyncPolicyFactory(IMemoryCache memoryCache, ILoggerFactory loggerFactory)
-    {
-        _memoryCache = memoryCache;
-        _loggerFactory = loggerFactory;
-    }
 
     public ResiliencePipeline Build(Job job, AsyncPolicyConfiguration config)
     {
@@ -28,9 +19,9 @@ public class AsyncPolicyFactory : IAsyncPolicyFactory
 
         if (config == AsyncPolicyConfiguration.WithCache)
         {
-            var cacheLogger = _loggerFactory.CreateLogger("Cache");
+            var cacheLogger = loggerFactory.CreateLogger("Cache");
             builder.AddStrategy(
-                _ => new MemoryCacheResilienceStrategy(_memoryCache, DefaultCacheTtl, cacheLogger),
+                _ => new MemoryCacheResilienceStrategy(memoryCache, DefaultCacheTtl, cacheLogger),
                 new MemoryCacheStrategyOptions());
         }
 

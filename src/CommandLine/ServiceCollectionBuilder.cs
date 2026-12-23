@@ -7,21 +7,12 @@ using Scrap.Infrastructure;
 
 namespace Scrap.CommandLine;
 
-public class ServiceCollectionBuilder
+public class ServiceCollectionBuilder(IConfiguration configuration, IOAuthCodeGetter oAuthCodeGetter)
 {
-    private readonly IConfiguration _configuration;
-    private readonly IOAuthCodeGetter _oAuthCodeGetter;
-
-    public ServiceCollectionBuilder(IConfiguration configuration, IOAuthCodeGetter oAuthCodeGetter)
-    {
-        _configuration = configuration;
-        _oAuthCodeGetter = oAuthCodeGetter;
-    }
-
     public IServiceCollection Build()
     {
-        Debug.Assert(_configuration != null, nameof(_configuration) + " != null");
+        Debug.Assert(configuration != null, nameof(configuration) + " != null");
         return new ServiceCollection().ConfigureDomainServices().ConfigureApplicationServices()
-            .ConfigureInfrastructureServices(_configuration, _oAuthCodeGetter);
+            .ConfigureInfrastructureServices(configuration, oAuthCodeGetter);
     }
 }

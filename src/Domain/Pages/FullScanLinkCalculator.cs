@@ -2,15 +2,8 @@
 
 namespace Scrap.Domain.Pages;
 
-public class FullScanLinkCalculator : ILinkCalculator
+public class FullScanLinkCalculator(ILogger<FullScanLinkCalculator> logger) : ILinkCalculator
 {
-    private readonly ILogger<FullScanLinkCalculator> _logger;
-
-    public FullScanLinkCalculator(ILogger<FullScanLinkCalculator> logger)
-    {
-        _logger = logger;
-    }
-
     public IAsyncEnumerable<Uri> CalculateLinks(IPage page, XPath? adjacencyXPath)
     {
         if (adjacencyXPath == null)
@@ -21,7 +14,7 @@ public class FullScanLinkCalculator : ILinkCalculator
         var links = page.Links(adjacencyXPath).ToArray();
         if (links.Length == 0)
         {
-            _logger.LogTrace("No links at {PageUri}", page.Uri);
+            logger.LogTrace("No links at {PageUri}", page.Uri);
             return Enumerable.Empty<Uri>().ToAsyncEnumerable();
         }
 

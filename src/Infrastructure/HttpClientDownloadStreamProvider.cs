@@ -2,18 +2,11 @@ using Scrap.Domain.Downloads;
 
 namespace Scrap.Infrastructure;
 
-public class HttpClientDownloadStreamProvider : IDownloadStreamProvider
+public class HttpClientDownloadStreamProvider(HttpClient httpClient) : IDownloadStreamProvider
 {
-    private readonly HttpClient _httpClient;
-
-    public HttpClientDownloadStreamProvider(HttpClient httpClient)
-    {
-        _httpClient = httpClient;
-    }
-
     public async Task<Stream> GetStreamAsync(Uri url)
     {
-        var response = await _httpClient.GetAsync(url);
+        var response = await httpClient.GetAsync(url);
         if (response.IsSuccessStatusCode)
         {
             return await response.Content.ReadAsStreamAsync();

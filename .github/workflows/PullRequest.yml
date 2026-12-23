@@ -16,7 +16,9 @@ jobs:
 
       - uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: '11.0.x'
+          dotnet-version: |
+            10.0.x
+            11.0.x
 
       - name: Require CHANGELOG.md change
         env:
@@ -30,10 +32,16 @@ jobs:
           fi
 
       - name: Unit tests
-        run: dotnet test src/UnitTests -c Release --logger "console;verbosity=normal"
+        run: |
+          dotnet test src/UnitTests -c Release -f net10.0 --logger "console;verbosity=normal"
+          dotnet test src/UnitTests -c Release -f net11.0 --logger "console;verbosity=normal"
 
       - name: Integration tests
-        run: dotnet test src/IntegrationTests -c Release --logger "console;verbosity=normal"
+        run: |
+          dotnet test src/IntegrationTests -c Release -f net10.0 --logger "console;verbosity=normal"
+          dotnet test src/IntegrationTests -c Release -f net11.0 --logger "console;verbosity=normal"
 
       - name: System tests
-        run: dotnet test src/SystemTests -c Release --logger "console;verbosity=normal"
+        run: |
+          dotnet test src/SystemTests -c Release -f net10.0 --logger "console;verbosity=normal"
+          dotnet test src/SystemTests -c Release -f net11.0 --logger "console;verbosity=normal"

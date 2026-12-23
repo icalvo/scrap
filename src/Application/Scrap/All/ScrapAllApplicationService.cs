@@ -4,40 +4,27 @@ using Scrap.Domain.Sites;
 
 namespace Scrap.Application.Scrap.All;
 
-public class ScrapAllApplicationService : IScrapAllApplicationService
+public class ScrapAllApplicationService(
+    IJobBuilder jobBuilder,
+    ILogger<ScrapAllApplicationService> logger,
+    ISingleScrapService singleScrapService,
+    ISiteRepository siteRepository) : IScrapAllApplicationService
 {
-    private readonly IJobBuilder _jobBuilder;
-    private readonly ISiteRepository _siteRepository;
-    private readonly ILogger<ScrapAllApplicationService> _logger;
-    private readonly ISingleScrapService _singleScrapService;
-
-    public ScrapAllApplicationService(
-        IJobBuilder jobBuilder,
-        ILogger<ScrapAllApplicationService> logger,
-        ISingleScrapService singleScrapService,
-        ISiteRepository siteRepository)
-    {
-        _jobBuilder = jobBuilder;
-        _logger = logger;
-        _singleScrapService = singleScrapService;
-        _siteRepository = siteRepository;
-    }
-
     public async Task ScrapAllAsync(IScrapAllCommand command)
     {
-        var sites = await _siteRepository.GetScrappableAsync().ToArrayAsync();
+        var sites = await siteRepository.GetScrappableAsync().ToArrayAsync();
         if (!sites.Any())
         {
-            _logger.LogWarning("No site found, nothing will be done");
+            logger.LogWarning("No site found, nothing will be done");
             return;
         }
 
-        _logger.LogInformation(
+        logger.LogInformation(
             "The following sites will be run: {Sites}",
             string.Join(", ", sites.Select(x => x.Name)));
         foreach (var site in sites)
         {
-            var job = _jobBuilder.BuildJob(
+            var job = jobBuilder.BuildJob(
                 site,
                 null,
                 null,
@@ -47,11 +34,11 @@ public class ScrapAllApplicationService : IScrapAllApplicationService
                 command.DisableResourceWrites);
             try
             {
-                await _singleScrapService.ExecuteJobAsync(site.Name, job);
+                await singleScrapService.ExecuteJobAsync(site.Name, job);
             }
             catch (Exception)
             {
-                _logger.LogWarning("Could not scrap site {Site}", site.Name);
+                logger.LogWarning("Could not scrap site {Site}", site.Name);
             }
         }
     }

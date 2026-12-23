@@ -6,19 +6,12 @@ using Scrap.Domain.Resources;
 
 namespace Scrap.Application.Resources;
 
-public class ResourcesApplicationService : IResourcesApplicationService
+public class ResourcesApplicationService(
+    IPageRetrieverFactory pageRetrieverFactory,
+    IJobBuilder sitesApplicationBuilder) : IResourcesApplicationService
 {
-    private readonly IPageRetrieverFactory _pageRetrieverFactory;
-    private readonly IJobBuilder _sitesApplicationBuilder;
-
-    public ResourcesApplicationService(IPageRetrieverFactory pageRetrieverFactory, IJobBuilder sitesApplicationBuilder)
-    {
-        _pageRetrieverFactory = pageRetrieverFactory;
-        _sitesApplicationBuilder = sitesApplicationBuilder;
-    }
-
     public IAsyncEnumerable<string> GetResourcesAsync(IResourceCommand oneCommand) =>
-        _sitesApplicationBuilder
+        sitesApplicationBuilder
             .BuildJobAsync(oneCommand.NameOrRootUrl, oneCommand.FullScan, oneCommand.DownloadAlways, oneCommand.DisableMarkingVisited, oneCommand.DisableResourceWrites)
             .MapAsync(x => GetResourcesAsync(x.job, oneCommand.PageUrl, oneCommand.PageIndex));
 
@@ -30,7 +23,7 @@ public class ResourcesApplicationService : IResourcesApplicationService
         }
 
         job.ValidateResourceCapabilities();
-        var pageRetriever = _pageRetrieverFactory.Build(job);
+        var pageRetriever = pageRetrieverFactory.Build(job);
         var page = await pageRetriever.GetPageAsync(pageUrl);
         var resources = ResourceLinks(page, pageIndex, job.ResourceXPath!).Select(x => x.ResourceUrl.AbsoluteUri);
 

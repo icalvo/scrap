@@ -2,6 +2,8 @@
 
 Visually author scrap site definitions (adjacency + resource XPath), run an in-page crawl preview, optionally call local `scrap traverse` / `resources`, and **upsert** into Dropbox `sites.json` — the same file scrap reads when `Scrap:FileSystemType=dropbox`.
 
+**Design plan (continue elsewhere):** [PLAN.md](PLAN.md)
+
 ## Architecture
 
 | Layer | Role |

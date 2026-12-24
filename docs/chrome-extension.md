@@ -25,5 +25,6 @@ Install the native host ([`ext/chrome-config/native-host/README.md`](../ext/chro
 
 ## Related
 
+- [Full design plan](../ext/chrome-config/PLAN.md) (architecture, phases, remaining work)
 - [Sites Configuration wiki](https://github.com/icalvo/scrap/wiki/Scrap-Sites-Configuration)
 - [Merge rules](../ext/chrome-config/docs/SITES-MERGE.md)
